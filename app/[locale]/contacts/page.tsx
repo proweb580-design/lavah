@@ -24,7 +24,6 @@ export default async function ContactsPage({ params }: PageProps<"/[locale]/cont
   const { restaurantLat: lat, restaurantLng: lng } = settings
   const address = l(settings.pickupAddress, locale)
   const maxKm = Math.max(0, ...settings.zones.map((z) => z.radiusKm))
-  const d = 0.01
   const items: { icon: LucideIcon; title: string; value: React.ReactNode }[] = [
     { icon: MapPinIcon, title: t("address"), value: address },
     { icon: PhoneIcon, title: t("phone"), value: <a href={`tel:${settings.phone}`} className="hover:text-primary">{formatPhone(settings.phone)}</a> },
@@ -71,7 +70,7 @@ export default async function ContactsPage({ params }: PageProps<"/[locale]/cont
             title={t("address")}
             className="size-full min-h-80"
             loading="lazy"
-            src={`https://www.openstreetmap.org/export/embed.html?bbox=${lng - d}%2C${lat - d}%2C${lng + d}%2C${lat + d}&layer=mapnik&marker=${lat}%2C${lng}`}
+            src={`https://yandex.ru/map-widget/v1/?ll=${lng}%2C${lat}&z=16&pt=${lng}%2C${lat}%2Cpm2rdm&lang=${{ ru: "ru_RU", uz: "uz_UZ", en: "en_US" }[locale]}`}
           />
         </div>
       </Container>

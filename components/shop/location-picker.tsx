@@ -1,8 +1,5 @@
 "use client"
 
-import "leaflet/dist/leaflet.css"
-
-import type { Map as LeafletMap, Marker } from "leaflet"
 import { LocateFixedIcon } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
@@ -12,11 +9,43 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 
 type Point = { lat: number; lng: number }
+type LatLng = [number, number]
+/* eslint-disable @typescript-eslint/no-explicit-any -- у JS API Яндекс Карт 2.1 нет официальных типов */
+type YMap = any
+type YPlacemark = any
+declare global {
+  interface Window {
+    ymaps?: any
+  }
+}
+
+const YMAPS_LANG = { ru: "ru_RU", uz: "uz_UZ", en: "en_US" } as const
+let ymapsLoading: Promise<any> | null = null
+
+/** Грузит JS API Яндекс Карт один раз на страницу. */
+function loadYmaps(locale: string): Promise<any> {
+  ymapsLoading ??= new Promise((resolve, reject) => {
+    const key = process.env.NEXT_PUBLIC_YANDEX_MAPS_KEY
+    const lang = YMAPS_LANG[locale as keyof typeof YMAPS_LANG] ?? "ru_RU"
+    const script = document.createElement("script")
+    script.src = `https://api-maps.yandex.ru/2.1/?lang=${lang}${key ? `&apikey=${key}` : ""}`
+    script.onload = () => window.ymaps!.ready(() => resolve(window.ymaps))
+    script.onerror = () => {
+      ymapsLoading = null
+      reject(new Error("ymaps"))
+    }
+    document.head.append(script)
+  })
+  return ymapsLoading
+}
+
+const toLatLng = (p: Point): LatLng => [p.lat, p.lng]
+const toPoint = ([lat, lng]: LatLng): Point => ({ lat, lng })
 
 const PIN = `<svg width="36" height="44" viewBox="0 0 36 44" xmlns="http://www.w3.org/2000/svg"><path d="M18 43s15-14.2 15-25A15 15 0 0 0 3 18c0 10.8 15 25 15 25Z" fill="#c93a0c" stroke="#fff" stroke-width="3"/><circle cx="18" cy="18" r="5.5" fill="#fff"/></svg>`
 
 /**
- * Карта для выбора точки доставки. Клик или перетаскивание метки ставит точку,
+ * Карта (Яндекс) для выбора точки доставки. Клик или перетаскивание метки ставит точку,
  * по ней подтягивается адрес (OpenStreetMap Nominatim), который клиент может поправить.
  */
 export function LocationPicker({
@@ -33,8 +62,8 @@ export function LocationPicker({
   const t = useTranslations("checkout")
   const locale = useLocale()
   const el = useRef<HTMLDivElement>(null)
-  const map = useRef<LeafletMap | null>(null)
-  const marker = useRef<Marker | null>(null)
+  const map = useRef<YMap | null>(null)
+  const marker = useRef<YPlacemark | null>(null)
   const placeRef = useRef<((p: Point) => void) | null>(null)
   const onChangeRef = useRef(onChange)
   const [locating, setLocating] = useState(false)
@@ -61,44 +90,51 @@ export function LocationPicker({
 
   useEffect(() => {
     let disposed = false
-    import("leaflet").then((L) => {
-      if (disposed || !el.current || map.current) return
-      const m = L.map(el.current, { zoomControl: true, attributionControl: true }).setView(
-        value ?? center,
-        value ? 16 : 12
-      )
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      }).addTo(m)
-      L.circle(center, {
-        radius: radiusKm * 1000,
-        color: "#c93a0c",
-        weight: 1.5,
-        fillOpacity: 0.04,
-        interactive: false,
-      }).addTo(m)
-      const icon = L.divIcon({ html: PIN, className: "", iconSize: [36, 44], iconAnchor: [18, 43] })
-      const place = (p: Point) => {
-        if (!marker.current) {
-          marker.current = L.marker(p, { icon, draggable: true, keyboard: false }).addTo(m)
-          marker.current.on("dragend", () => {
-            const ll = marker.current!.getLatLng()
-            void pick.current({ lat: ll.lat, lng: ll.lng })
+    loadYmaps(locale)
+      .then((ymaps) => {
+        if (disposed || !el.current || map.current) return
+        const m = new ymaps.Map(
+          el.current,
+          { center: toLatLng(value ?? center), zoom: value ? 16 : 12, controls: ["zoomControl"] },
+          { suppressMapOpenBlock: true }
+        )
+        m.geoObjects.add(
+          new ymaps.Circle([toLatLng(center), radiusKm * 1000], {}, {
+            strokeColor: "#c93a0c",
+            strokeWidth: 1.5,
+            fillColor: "#c93a0c0a",
+            interactivityModel: "default#transparent",
           })
-        } else marker.current.setLatLng(p)
-      }
-      if (value) place(value)
-      m.on("click", (e) => {
-        place(e.latlng)
-        void pick.current({ lat: e.latlng.lat, lng: e.latlng.lng })
+        )
+        const place = (p: Point) => {
+          if (!marker.current) {
+            marker.current = new ymaps.Placemark(toLatLng(p), {}, {
+              iconLayout: "default#image",
+              iconImageHref: `data:image/svg+xml,${encodeURIComponent(PIN)}`,
+              iconImageSize: [36, 44],
+              iconImageOffset: [-18, -43],
+              draggable: true,
+            })
+            marker.current.events.add("dragend", () => {
+              void pick.current(toPoint(marker.current.geometry.getCoordinates()))
+            })
+            m.geoObjects.add(marker.current)
+          } else marker.current.geometry.setCoordinates(toLatLng(p))
+        }
+        if (value) place(value)
+        m.events.add("click", (e: any) => {
+          const p = toPoint(e.get("coords"))
+          place(p)
+          void pick.current(p)
+        })
+        map.current = m
+        placeRef.current = place
+        el.current.dataset.ready = ""
       })
-      map.current = m
-      placeRef.current = place
-    })
+      .catch(() => toast.error(t("mapUnavailable")))
     return () => {
       disposed = true
-      map.current?.remove()
+      map.current?.destroy()
       map.current = null
       marker.current = null
     }
@@ -109,10 +145,10 @@ export function LocationPicker({
   // Точку поменяли снаружи (выбор сохранённого адреса): двигаем метку и карту.
   useEffect(() => {
     if (!value || !map.current) return
-    const at = marker.current?.getLatLng()
-    if (at && at.lat === value.lat && at.lng === value.lng) return
+    const at = marker.current?.geometry.getCoordinates()
+    if (at && at[0] === value.lat && at[1] === value.lng) return
     placeRef.current?.(value)
-    map.current.setView(value, 16)
+    map.current.setCenter(toLatLng(value), 16)
   }, [value?.lat, value?.lng]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const locate = () => {
@@ -123,7 +159,7 @@ export function LocationPicker({
         setLocating(false)
         const p = { lat: pos.coords.latitude, lng: pos.coords.longitude }
         placeRef.current?.(p)
-        map.current?.setView(p, 16)
+        map.current?.setCenter(toLatLng(p), 16)
         void pick.current(p)
       },
       () => {
@@ -144,7 +180,7 @@ export function LocationPicker({
           size="sm"
           onClick={locate}
           disabled={locating}
-          className="absolute right-3 bottom-3 z-[1000] shadow-raised"
+          className="absolute right-3 bottom-8 z-[1000] shadow-raised"
         >
           {locating ? <Spinner data-icon="inline-start" /> : <LocateFixedIcon data-icon="inline-start" />}
           {t("locateMe")}

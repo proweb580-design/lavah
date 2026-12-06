@@ -33,7 +33,7 @@ export async function pickDeliveryPoint(
 ) {
   await page.getByLabel("Улица, дом").fill(street)
   const map = page.getByRole("application")
-  await expect(map.locator(".leaflet-tile-loaded").first()).toBeVisible()
+  await expect(map).toHaveAttribute("data-ready")
   await map.click()
   await expect(page.getByText("Примерно 30 мин")).toBeVisible()
 }

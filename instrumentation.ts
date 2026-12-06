@@ -18,6 +18,8 @@ export function register() {
       "CLICK_* — оплата Click скрыта",
     !env.BLOB_READ_WRITE_TOKEN &&
       "BLOB_READ_WRITE_TOKEN — фото товаров только ссылкой",
+    !env.NEXT_PUBLIC_YANDEX_MAPS_KEY &&
+      "NEXT_PUBLIC_YANDEX_MAPS_KEY — карта в оформлении без ключа Яндекса (возможны ограничения)",
     !env.CRON_SECRET &&
       "CRON_SECRET — ежедневная очистка сессий и кодов не работает",
     (!env.NEXT_PUBLIC_SITE_URL ||

@@ -171,6 +171,7 @@
     },
     "mapLabel": "Xarita: yetkazish nuqtasini tanlang",
     "mapHint": "Xaritani bosing yoki belgini podyezdingizga suring. Doira yetkazish zonasini koʻrsatadi.",
+    "mapUnavailable": "Xarita yuklanmadi. Manzilni qoʻlda kiriting.",
     "locateMe": "Men shu yerdaman",
     "geoUnavailable": "Brauzer joylashuvni aniqlay olmaydi",
     "geoDenied": "Joylashuvni aniqlab boʻlmadi. Nuqtani xaritada belgilang.",

@@ -171,6 +171,7 @@
     },
     "mapLabel": "Map: choose the delivery point",
     "mapHint": "Tap the map or drag the pin to your entrance. The circle shows the delivery area.",
+    "mapUnavailable": "The map didn't load. Enter the address manually.",
     "locateMe": "Use my location",
     "geoUnavailable": "Your browser can't detect location",
     "geoDenied": "Couldn't get your location. Pin it on the map instead.",
