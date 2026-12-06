@@ -23,17 +23,17 @@ export function ProductCard({ product, priority }: { product: Product; priority?
     <Card
       size="sm"
       className={cn(
-        "group relative w-full gap-3 max-sm:[--card-spacing:--spacing(3)] transition-[box-shadow,translate] duration-300 ease-out-strong [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:shadow-raised",
+        "group relative w-full gap-2.5 max-sm:[--card-spacing:--spacing(3)] transition-[box-shadow,translate] duration-300 ease-out-strong [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:shadow-raised",
         !product.isAvailable && "opacity-70"
       )}
     >
-      <div className="relative mx-(--card-spacing) aspect-square overflow-hidden rounded-lg bg-secondary">
+      <div className="relative mx-(--card-spacing) aspect-[4/3] overflow-hidden rounded-lg bg-secondary">
         <Image
           src={product.image}
           alt=""
           fill
           priority={priority}
-          sizes="(min-width: 1280px) 300px, (min-width: 768px) 33vw, 50vw"
+          sizes="(min-width: 1280px) 240px, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
           className="object-cover transition-transform duration-500 ease-out-strong [@media(hover:hover)]:group-hover:scale-[1.04]"
         />
         <div className="absolute top-2 left-2 flex flex-wrap gap-1.5">
@@ -43,17 +43,17 @@ export function ProductCard({ product, priority }: { product: Product; priority?
       </div>
 
       <CardContent className="flex flex-1 flex-col">
-        <CardTitle className="line-clamp-2 font-display text-xs leading-tight font-bold wrap-break-word uppercase italic min-[400px]:text-sm sm:text-base">
+        <CardTitle className="line-clamp-2 font-display text-xs leading-tight font-bold wrap-break-word uppercase italic min-[400px]:text-sm">
           <Link href={`/product/${product.slug}`} className="after:absolute after:inset-0 after:content-['']">
             {name}
           </Link>
         </CardTitle>
       </CardContent>
-      <CardFooter className="relative z-10 mt-auto flex flex-col items-stretch gap-3">
+      <CardFooter className="relative z-10 mt-auto flex flex-col items-stretch gap-2">
         <Price
           value={min}
           prefix={prices.length > 1 ? t("from") : undefined}
-          className="text-sm uppercase italic sm:text-base [&>span]:text-[1em] [&>span]:font-[inherit] [&>span]:text-foreground"
+          className="text-xs uppercase italic min-[400px]:text-sm [&>span]:text-[1em] [&>span]:font-[inherit] [&>span]:text-foreground"
         />
         <QuickAddButton product={product} />
       </CardFooter>
@@ -63,7 +63,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
 
 export function ProductGrid({ products, priorityCount = 0 }: { products: Product[]; priorityCount?: number }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
       {products.map((p, i) => (
         <li key={p.id} className="flex">
           <ProductCard product={p} priority={i < priorityCount} />

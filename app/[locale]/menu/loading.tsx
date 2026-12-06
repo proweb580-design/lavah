@@ -10,9 +10,9 @@ export default function Loading() {
           <Skeleton key={i} className="h-10 w-24 rounded-sm" />
         ))}
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
-        {Array.from({ length: 8 }, (_, i) => (
-          <Skeleton key={i} className="aspect-[3/4] rounded-xl" />
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+        {Array.from({ length: 10 }, (_, i) => (
+          <Skeleton key={i} className="aspect-[4/5] rounded-xl" />
         ))}
       </div>
     </Container>

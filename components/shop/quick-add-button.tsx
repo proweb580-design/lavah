@@ -21,7 +21,7 @@ export function QuickAddButton({ product }: { product: Product }) {
   return (
     <Button
       type="button"
-      className="h-9 w-full rounded-full font-display text-xs font-bold uppercase italic sm:h-10 sm:text-sm"
+      className="h-8 w-full rounded-full font-display text-xs font-bold uppercase italic sm:h-9"
       aria-label={`${t("addToCart")}: ${l(product.name, locale)}`}
       disabled={!product.isAvailable}
       onClick={() => {
