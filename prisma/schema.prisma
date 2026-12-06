@@ -1,0 +1,405 @@
+// Модель данных: docs/ARCHITECTURE.md, раздел 3.
+// Деньги: Int в тийинах (1 сум = 100 тийин). Тексты для витрины: Json { ru, uz, en }.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+  COURIER
+}
+
+enum OrderType {
+  DELIVERY
+  PICKUP
+}
+
+enum OrderStatus {
+  ACCEPTED
+  COOKING
+  READY_FOR_COURIER
+  READY_FOR_PICKUP
+  PICKED_UP
+  ON_THE_WAY
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD_ON_DELIVERY
+  PAYME
+  CLICK
+}
+
+enum PaymentStatus {
+  NOT_REQUIRED // наличные или карта курьеру
+  PENDING
+  PAID
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentProvider {
+  PAYME
+  CLICK
+}
+
+enum PromoType {
+  PERCENT
+  FIXED
+}
+
+// --- Пользователи и вход ---------------------------------------------------
+
+model User {
+  id        String   @id @default(cuid())
+  phone     String   @unique // E.164: +998XXXXXXXXX
+  name      String?
+  role      Role     @default(CUSTOMER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  addresses     Address[]
+  sessions      Session[]
+  orders        Order[]            @relation("CustomerOrders")
+  courierOrders Order[]            @relation("CourierOrders")
+  statusEvents  OrderStatusEvent[]
+  promoUses     PromoRedemption[]
+
+  @@index([createdAt])
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String?
+  street    String
+  entrance  String   @default("")
+  floor     String   @default("")
+  apartment String   @default("")
+  intercom  String   @default("")
+  lat       Float?
+  lng       Float?
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// Сессия входа. В cookie лежит случайный токен, здесь только его SHA-256.
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// Одноразовый код входа. Хранится только HMAC кода, не сам код.
+model OtpCode {
+  id         String    @id @default(cuid())
+  phone      String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  ip         String?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, createdAt])
+  @@index([ip, createdAt])
+}
+
+// --- Каталог --------------------------------------------------------------
+
+model Category {
+  id        String    @id @default(cuid())
+  slug      String    @unique
+  name      Json
+  image     String
+  sortOrder Int       @default(0)
+  isActive  Boolean   @default(true)
+  products  Product[]
+}
+
+model Product {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  categoryId  String
+  category    Category  @relation(fields: [categoryId], references: [id])
+  name        Json
+  description Json
+  image       String
+  isAvailable Boolean   @default(true)
+  isNew       Boolean   @default(false)
+  isPopular   Boolean   @default(false)
+  isSpicy     Boolean   @default(false)
+  sortOrder   Int       @default(0)
+  deletedAt   DateTime? // мягкое удаление: на товар ссылаются старые заказы
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  sizes        ProductSize[]
+  optionGroups ProductOptionGroup[]
+  comboItems   ComboItem[]
+  orderItems   OrderItem[]
+
+  @@index([categoryId, sortOrder])
+}
+
+/// У каждого товара минимум один размер; price: полная цена позиции в этом размере.
+model ProductSize {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  key       String // стабильный ключ для seed и импорта: "m", "0-5", "6pcs"
+  name      Json
+  price     Int
+  isDefault Boolean @default(false)
+  sortOrder Int     @default(0)
+
+  @@unique([productId, key])
+}
+
+/// Группа допов, общая для нескольких товаров (например, «Соусы»).
+model OptionGroup {
+  id        String               @id @default(cuid())
+  key       String               @unique
+  name      Json
+  maxSelect Int                  @default(1)
+  options   Option[]
+  products  ProductOptionGroup[]
+}
+
+model Option {
+  id          String      @id @default(cuid())
+  groupId     String
+  group       OptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  key         String
+  name        Json
+  price       Int
+  isAvailable Boolean     @default(true)
+  sortOrder   Int         @default(0)
+
+  @@unique([groupId, key])
+}
+
+model ProductOptionGroup {
+  productId String
+  product   Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  groupId   String
+  group     OptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  sortOrder Int         @default(0)
+
+  @@id([productId, groupId])
+}
+
+/// Состав комбо для показа клиенту.
+model ComboItem {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name      Json
+  quantity  Int
+  sortOrder Int     @default(0)
+
+  @@index([productId])
+}
+
+// --- Маркетинг ------------------------------------------------------------
+
+model PromoCode {
+  id             String            @id @default(cuid())
+  code           String            @unique // всегда в верхнем регистре
+  type           PromoType
+  value          Int // PERCENT: 1–100; FIXED: тийины
+  minOrder       Int               @default(0)
+  maxDiscount    Int? // потолок скидки для PERCENT, тийины
+  maxUses        Int?
+  usedCount      Int               @default(0)
+  perUserLimit   Int?
+  firstOrderOnly Boolean           @default(false)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  isActive       Boolean           @default(true)
+  createdAt      DateTime          @default(now())
+  orders         Order[]
+  redemptions    PromoRedemption[]
+}
+
+/// Кто и когда использовал промокод: для perUserLimit и защиты от повторов.
+model PromoRedemption {
+  id          String    @id @default(cuid())
+  promoCodeId String
+  promoCode   PromoCode @relation(fields: [promoCodeId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  phone       String
+  orderId     String    @unique
+  order       Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@index([promoCodeId, phone])
+}
+
+model Promotion {
+  id        String    @id @default(cuid())
+  key       String    @unique
+  title     Json
+  text      Json
+  image     String
+  href      String
+  sortOrder Int       @default(0)
+  isActive  Boolean   @default(true)
+  startsAt  DateTime?
+  endsAt    DateTime?
+}
+
+// --- Доставка и настройки -------------------------------------------------
+
+/// Зона: круг вокруг ресторана. Берётся первая по возрастанию радиуса, в которую попал адрес.
+model DeliveryZone {
+  id         String  @id @default(cuid())
+  name       String
+  radiusKm   Float
+  fee        Int
+  minOrder   Int? // если null, действует Settings.minOrder
+  etaMinutes Int
+  isActive   Boolean @default(true)
+  orders     Order[]
+}
+
+/// Одна строка (id = 1).
+model Settings {
+  id               Int      @id @default(1)
+  restaurantLat    Float
+  restaurantLng    Float
+  pickupAddress    Json
+  phone            String
+  opensAt          String // "10:00", время Ташкента
+  closesAt         String // "02:00"; если меньше opensAt, работаем через полночь
+  minOrder         Int      @default(0)
+  freeDeliveryFrom Int?
+  pickupEnabled    Boolean  @default(true)
+  acceptingOrders  Boolean  @default(true)
+  updatedAt        DateTime @updatedAt
+}
+
+// --- Заказы и оплата ------------------------------------------------------
+
+model Order {
+  id             String        @id @default(cuid())
+  number         Int           @unique @default(autoincrement()) // номер для людей
+  idempotencyKey String        @unique
+  trackingToken  String        @unique // случайный токен для ссылки отслеживания без входа
+  userId         String?
+  user           User?         @relation("CustomerOrders", fields: [userId], references: [id], onDelete: SetNull)
+  status         OrderStatus   @default(ACCEPTED)
+  type           OrderType
+  paymentMethod  PaymentMethod
+  paymentStatus  PaymentStatus
+
+  // Контакт и адрес: снимок на момент заказа.
+  customerName String
+  phone        String
+  street       String @default("")
+  entrance     String @default("")
+  floor        String @default("")
+  apartment    String @default("")
+  intercom     String @default("")
+  lat          Float?
+  lng          Float?
+  comment      String @default("")
+  locale       String @default("ru")
+
+  subtotal    Int
+  discount    Int  @default(0)
+  deliveryFee Int  @default(0)
+  total       Int
+  etaMinutes  Int?
+
+  promoCodeId String?
+  promoCode   PromoCode?    @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
+  zoneId      String?
+  zone        DeliveryZone? @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  courierId   String?
+  courier     User?         @relation("CourierOrders", fields: [courierId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items           OrderItem[]
+  events          OrderStatusEvent[]
+  payments        Payment[]
+  promoRedemption PromoRedemption?
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([phone])
+  @@index([createdAt])
+}
+
+/// Позиция заказа: снимок, чтобы правка цен не меняла историю.
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  productName Json
+  sizeId      String? // для «Повторить заказ»; у старых заказов пусто
+  sizeName    Json?
+  optionIds   String[] @default([])
+  options     Json // [{ name: { ru, uz, en }, price }]
+  unitPrice   Int
+  quantity    Int
+  lineTotal   Int
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model OrderStatusEvent {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    OrderStatus
+  actorId   String?
+  actor     User?       @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  createdAt DateTime    @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+/// Платёжная транзакция провайдера. Заказ считается оплаченным только по подтверждению провайдера на сервере.
+model Payment {
+  id           String          @id @default(cuid())
+  number       Int             @unique @default(autoincrement()) // числовой id для провайдера: merchant_prepare_id у Click, transaction у Payme
+  providerTime DateTime? // время создания у провайдера (Payme `time`): по нему GetStatement и таймаут
+  orderId      String
+  order        Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider     PaymentProvider
+  providerTxId String
+  amount       Int // тийины
+  state        Int // состояние по правилам провайдера (Payme: 1, 2, -1, -2)
+  reason       Int?
+  createdAt    DateTime        @default(now())
+  performedAt  DateTime?
+  cancelledAt  DateTime?
+  raw          Json?
+
+  @@unique([provider, providerTxId])
+  @@index([orderId])
+}
