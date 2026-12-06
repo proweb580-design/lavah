@@ -7,7 +7,9 @@ export function register() {
     !env.DATABASE_URL && "DATABASE_URL — сайт не работает без базы",
     (env.OTP_SECRET ?? "").length < 16 && "OTP_SECRET — вход по SMS недоступен",
     !(env.ESKIZ_EMAIL && env.ESKIZ_PASSWORD) &&
-      "ESKIZ_EMAIL/ESKIZ_PASSWORD — SMS не отправляются",
+      (env.DEMO_MODE === "true"
+        ? "ESKIZ_* не заданы, DEMO_MODE: код входа показывается на экране (только для демо)"
+        : "ESKIZ_EMAIL/ESKIZ_PASSWORD — SMS не отправляются"),
     !(env.PAYME_MERCHANT_ID && env.PAYME_KEY) &&
       "PAYME_MERCHANT_ID/PAYME_KEY — оплата Payme скрыта",
     !(env.CLICK_SERVICE_ID && env.CLICK_MERCHANT_ID && env.CLICK_SECRET_KEY) &&

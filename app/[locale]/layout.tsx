@@ -48,6 +48,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             >
               {t("skipToContent")}
             </a>
+            {process.env.DEMO_MODE === "true" && (
+              <p className="bg-foreground px-4 py-1.5 text-center text-xs text-background">{t("demoBanner")}</p>
+            )}
             <SiteHeader />
             <main id="main" className="flex-1">
               {children}

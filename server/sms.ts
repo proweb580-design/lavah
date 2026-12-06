@@ -38,6 +38,12 @@ async function eskizSend(phone: string, text: string, retry = true): Promise<voi
 export const smsConfigured = () => Boolean(process.env.ESKIZ_EMAIL && process.env.ESKIZ_PASSWORD)
 
 /**
+ * Демо-режим для портфолио (DEMO_MODE="true" без ключей Eskiz): SMS не отправляется, код показывается на экране входа.
+ * Код всё равно случайный, одноразовый и с теми же лимитами. Для настоящего магазина переменную не задавайте.
+ */
+export const demoMode = () => process.env.DEMO_MODE === "true" && !smsConfigured()
+
+/**
  * Отправка SMS. В production только Eskiz; без ключей вход недоступен.
  * В разработке без ключей текст печатается в консоль сервера.
  */

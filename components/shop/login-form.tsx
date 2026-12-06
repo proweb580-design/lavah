@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 import { useEffect, useState, useTransition } from "react"
 import { toast } from "sonner"
 
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -25,6 +26,7 @@ export function LoginForm({ next }: { next: string }) {
   const [code, setCode] = useState("")
   const [codeError, setCodeError] = useState<string | null>(null)
   const [left, setLeft] = useState(0)
+  const [demoCode, setDemoCode] = useState<string | null>(null)
   const [pending, start] = useTransition()
 
   useEffect(() => {
@@ -46,6 +48,7 @@ export function LoginForm({ next }: { next: string }) {
         setCode("")
         setCodeError(null)
         setLeft(res.retryIn)
+        if (res.ok) setDemoCode(res.demoCode ?? null)
         return
       }
       if (res.error === "PHONE") setPhoneError(true)
@@ -112,7 +115,12 @@ export function LoginForm({ next }: { next: string }) {
       <FieldGroup>
         <Field data-invalid={codeError ? true : undefined}>
           <FieldLabel htmlFor="login-code">{t("codeTitle")}</FieldLabel>
-          <FieldDescription>{t("codeSent", { phone })}</FieldDescription>
+          {!demoCode && <FieldDescription>{t("codeSent", { phone })}</FieldDescription>}
+          {demoCode && (
+            <Alert>
+              <AlertDescription>{t.rich("demoCode", { code: demoCode, b: (c) => <b className="tabular-nums">{c}</b> })}</AlertDescription>
+            </Alert>
+          )}
           <InputOTP
             id="login-code"
             maxLength={6}

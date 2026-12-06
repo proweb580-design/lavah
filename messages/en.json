@@ -16,7 +16,8 @@
     "openMenu": "Open menu",
     "skipToContent": "Skip to content",
     "combo": "Combos",
-    "promotions": "Deals"
+    "promotions": "Deals",
+    "demoBanner": "Portfolio demo: orders are not fulfilled and no SMS is sent."
   },
   "header": {
     "search": "Find a burger, lavash…"
@@ -207,7 +208,8 @@
       "wrong": "Wrong code. Attempts left: {left}",
       "tooMany": "No attempts left. Request a new code.",
       "expired": "The code has expired. Request a new one."
-    }
+    },
+    "demoCode": "Demo mode: no SMS is sent. Your code: <b>{code}</b>"
   },
   "account": {
     "title": "Profile",

@@ -3,7 +3,7 @@ import "server-only"
 import { hashOtp, newOtpCode, sameHash } from "@/lib/otp"
 import { site } from "@/lib/site"
 import { db } from "@/server/db"
-import { sendSms } from "@/server/sms"
+import { demoMode, sendSms } from "@/server/sms"
 
 const TTL_MS = 5 * 60 * 1000
 const RESEND_MS = 60 * 1000
@@ -19,7 +19,7 @@ function secret() {
 }
 
 export type RequestOtpResult =
-  | { ok: true; retryIn: number }
+  | { ok: true; retryIn: number; demoCode?: string }
   | { ok: false; error: "WAIT"; retryIn: number }
   | { ok: false; error: "LIMIT" | "SMS_FAILED" }
 
@@ -40,6 +40,7 @@ export async function requestOtp(phone: string, ip: string | null): Promise<Requ
   const otp = await db.otpCode.create({
     data: { phone, ip, codeHash: hashOtp(secret(), phone, code), expiresAt: new Date(now + TTL_MS) },
   })
+  if (demoMode()) return { ok: true, retryIn: RESEND_MS / 1000, demoCode: code }
   try {
     // Текст должен совпадать с шаблоном, одобренным в кабинете Eskiz.
     await sendSms(phone, `${site.name}: код для входа ${code}. Никому его не сообщайте.`)

@@ -16,7 +16,8 @@
     "openMenu": "Menyuni ochish",
     "skipToContent": "Asosiy qismga oʻtish",
     "combo": "Kombo",
-    "promotions": "Aksiyalar"
+    "promotions": "Aksiyalar",
+    "demoBanner": "Portfolio uchun demo-versiya: buyurtmalar bajarilmaydi, SMS yuborilmaydi."
   },
   "header": {
     "search": "Burger, lavash qidirish…"
@@ -207,7 +208,8 @@
       "wrong": "Kod notoʻgʻri. Qolgan urinishlar: {left}",
       "tooMany": "Urinishlar tugadi. Yangi kod soʻrang.",
       "expired": "Kod eskirgan. Yangisini soʻrang."
-    }
+    },
+    "demoCode": "Demo rejim: SMS yuborilmaydi. Kodingiz: <b>{code}</b>"
   },
   "account": {
     "title": "Profil",

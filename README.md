@@ -52,6 +52,7 @@ npm run dev
 | `PAYME_MERCHANT_ID`, `PAYME_KEY`, `PAYME_TEST_MODE` | для Payme | ID кассы и ключ. Песочница: TEST_KEY и `"true"`; боевая касса: key и `"false"` |
 | `CLICK_SERVICE_ID`, `CLICK_MERCHANT_ID`, `CLICK_SECRET_KEY` | для Click | Данные сервиса из кабинета Click |
 | `BLOB_READ_WRITE_TOKEN` | нет | Vercel Blob для загрузки фото товаров. Без него фото задаются ссылкой на images.unsplash.com |
+| `DEMO_MODE` | нет | `"true"` — демо для портфолио: без Eskiz код входа показывается на экране, вверху сайта полоска «Демо-версия». Для настоящего магазина не задавайте |
 | `CRON_SECRET` | на Vercel | Любая длинная случайная строка: защищает ежедневную очистку `/api/cron/cleanup` |
 
 Без ключей Payme или Click этот способ оплаты просто скрыт. При старте сервер пишет в лог, что не настроено (`instrumentation.ts`).
