@@ -1,4 +1,7 @@
-import { PhoneIcon, SendIcon } from "lucide-react"
+import { existsSync } from "node:fs"
+import { join } from "node:path"
+import Image from "next/image"
+import { BanknoteIcon, PhoneIcon, SendIcon, SmartphoneIcon, type LucideIcon } from "lucide-react"
 import { getTranslations } from "next-intl/server"
 
 import { Logo } from "@/components/shop/logo"
@@ -16,13 +19,18 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
   const [categories, settings] = await Promise.all([getCategories(), getSettings()])
   const online = onlinePayments()
 
+  // Логотип карты берётся из public/payments/<имя>.svg; пока файла нет, показываем название.
+  const cards = site.cards.map((name) => {
+    const file = `/payments/${name.toLowerCase()}.svg`
+    return { name, logo: existsSync(join(process.cwd(), "public", file)) ? file : null }
+  })
+
   // Только способы, которые реально принимает оформление заказа.
   const payments = [
-    t("checkout.cash"),
-    t("checkout.card"),
-    online.PAYME && t("checkout.payme"),
-    online.CLICK && t("checkout.click"),
-  ].filter(Boolean) as string[]
+    { icon: BanknoteIcon, label: t("checkout.cash") },
+    online.PAYME && { icon: SmartphoneIcon, label: t("checkout.payme") },
+    online.CLICK && { icon: SmartphoneIcon, label: t("checkout.click") },
+  ].filter(Boolean) as { icon: LucideIcon; label: string }[]
 
   // Иконка появляется, только когда ссылка заполнена в lib/site.ts.
   const socials = [
@@ -66,10 +74,28 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
           </div>
         </div>
 
-        <ul aria-label={t("checkout.payment")} className="flex flex-wrap gap-2">
-          {payments.map((p) => (
-            <li key={p} className="flex h-9 items-center rounded-lg border bg-card px-3 text-sm font-semibold">
-              {p}
+        <ul aria-label={t("checkout.payment")} className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <li>
+            <ul aria-label={t("checkout.card")} className="flex flex-wrap gap-2">
+              {cards.map(({ name, logo }) => (
+                <li key={name} className="grid h-10 w-16 place-items-center rounded-lg bg-card px-2 shadow-raised">
+                  {logo ? (
+                    <Image src={logo} alt={name} width={48} height={24} className="h-6 w-full object-contain" />
+                  ) : (
+                    <span translate="no" className="text-xs font-bold">
+                      {name}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </li>
+          {payments.map(({ icon: Icon, label }) => (
+            <li key={label} className="flex items-center gap-2 text-sm font-semibold">
+              <span className="grid size-10 place-items-center rounded-lg bg-card text-primary shadow-raised">
+                <Icon className="size-5" aria-hidden />
+              </span>
+              {label}
             </li>
           ))}
         </ul>
