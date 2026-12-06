@@ -1,8 +1,7 @@
 import Image from "next/image"
-import { ArrowRightIcon, BikeIcon, FlameIcon, LeafIcon, RadarIcon } from "lucide-react"
+import { ArrowRightIcon, BikeIcon, ClockIcon, LeafIcon, RadarIcon, UtensilsIcon } from "lucide-react"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 
-import { Badge } from "@/components/ui/badge"
 import { ButtonLink } from "@/components/shop/button-link"
 import { Price } from "@/components/shop/price"
 import { ProductGrid } from "@/components/shop/product-card"
@@ -21,6 +20,9 @@ import {
   getProducts,
   getPromotions,
 } from "@/server/services/catalog"
+
+// Вход героя: короткий каскад; backwards прячет элемент до конца задержки.
+const enter = "animate-in fade-in slide-in-from-bottom-3 fill-mode-backwards duration-500 ease-out-strong"
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = (await params) as { locale: Locale }
@@ -42,56 +44,68 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   return (
     <>
       {/* Hero */}
-      <Container className="grid items-center gap-8 pt-6 pb-10 md:pt-12 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:pb-16">
-        <div className="flex flex-col items-start gap-6">
-          <Badge variant="mustard" className="h-7 px-3">
-            <FlameIcon data-icon="inline-start" />
-            {t("eyebrow")}
-          </Badge>
-          <h1 className="type-display-xl text-balance">{t("heroTitle")}</h1>
-          <p className="max-w-lg text-lg text-muted-foreground">{t("heroText")}</p>
-          <div className="flex flex-wrap gap-3">
-            <ButtonLink href="/menu" size="lg">
-              {t("heroCta")}
-              <ArrowRightIcon data-icon="inline-end" />
-            </ButtonLink>
-            <ButtonLink href="/menu/combo" size="lg" variant="secondary">
-              {t("heroSecondary")}
-            </ButtonLink>
-          </div>
-          <dl className="mt-2 grid w-full max-w-md grid-cols-3 gap-4">
-            {[
-              ["30–45", t("stat1")],
-              [String(all.length), t("stat2")],
-              ["100%", t("stat3")],
-            ].map(([value, label]) => (
-              <div key={label} className="flex flex-col gap-0.5">
-                <dt className="sr-only">{label}</dt>
-                <dd className="type-display-md">{value}</dd>
-                <dd className="text-sm text-muted-foreground">{label}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+      <Container className="pt-4 pb-6 md:pt-6">
+        {/* Тёмная панель: фон фото чёрный, поэтому картинка растворяется в панели без шва. */}
+        <div className="dark relative isolate overflow-hidden rounded-xl bg-background text-foreground [--background:#0d0a08] lg:grid lg:min-h-[580px] lg:grid-cols-[1.1fr_1fr]">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -bottom-40 -left-32 -z-10 size-[28rem] rounded-full bg-primary/25 blur-3xl"
+          />
 
-        <div className="relative">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-secondary lg:aspect-[5/5]">
-            <Image src={hero} alt="" fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+          <div className="relative aspect-[4/3] lg:order-2 lg:aspect-auto">
+            <Image src={hero} alt="" fill priority sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover" />
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-linear-to-t from-background via-background/10 to-transparent lg:bg-linear-to-r lg:from-background lg:via-background/10"
+            />
+            {heroProduct && (
+              <Link
+                href={`/product/${heroProduct.slug}`}
+                className="absolute top-4 right-4 hidden items-center gap-3 rounded-lg bg-card/90 p-2 pr-4 shadow-overlay backdrop-blur transition-transform duration-150 ease-out-strong active:scale-[0.97] sm:flex lg:top-auto lg:right-8 lg:bottom-8 [@media(hover:hover)]:hover:-translate-y-0.5"
+              >
+                <span className="relative size-12 overflow-hidden rounded-sm bg-secondary">
+                  <Image src={heroProduct.image} alt="" fill sizes="48px" className="object-cover" />
+                </span>
+                <span className="flex flex-col">
+                  <span className="text-xs font-semibold text-mustard">{t("heroPick")}</span>
+                  <span className="text-sm font-semibold">{l(heroProduct.name, locale)}</span>
+                  <Price value={heroProduct.sizes[0].price} className="text-sm" />
+                </span>
+              </Link>
+            )}
           </div>
-          {heroProduct && (
-            <Link
-              href={`/product/${heroProduct.slug}`}
-              className="absolute -bottom-5 left-4 flex items-center gap-3 rounded-lg bg-card p-2 pr-5 shadow-overlay transition-transform duration-300 ease-out-strong active:scale-[0.97] sm:left-8"
-            >
-              <span className="relative size-12 overflow-hidden rounded-sm bg-secondary">
-                <Image src={heroProduct.image} alt="" fill sizes="48px" className="object-cover" />
-              </span>
-              <span className="flex flex-col">
-                <span className="text-sm font-semibold">{l(heroProduct.name, locale)}</span>
-                <Price value={heroProduct.sizes[0].price} className="text-sm" />
-              </span>
-            </Link>
-          )}
+
+          <div className="relative -mt-20 flex flex-col items-start gap-6 p-6 sm:p-10 lg:mt-0 lg:justify-center lg:p-14">
+            <h1 className={`type-display-xl text-balance lg:text-[clamp(44px,2.5vw+20px,64px)]! ${enter}`}>
+              {t("heroTitle")} <span className="text-primary">{t("heroAccent")}</span>
+            </h1>
+            <p className={`max-w-md text-lg text-muted-foreground ${enter} delay-70`}>{t("heroText")}</p>
+            <div className={`flex flex-wrap gap-3 ${enter} delay-120`}>
+              <ButtonLink href="/menu" size="lg">
+                {t("heroCta")}
+                <ArrowRightIcon data-icon="inline-end" />
+              </ButtonLink>
+              <ButtonLink href="/menu/combo" size="lg" variant="secondary">
+                {t("heroSecondary")}
+              </ButtonLink>
+            </div>
+            <ul className={`mt-2 flex w-full flex-wrap gap-x-8 gap-y-4 border-t border-border pt-6 ${enter} delay-170`}>
+              {[
+                { icon: ClockIcon, value: t("stat1Value"), label: t("stat1") },
+                { icon: UtensilsIcon, value: String(all.length), label: t("stat2") },
+              ].map(({ icon: Icon, value, label }) => (
+                <li key={label} className="flex items-center gap-3">
+                  <span className="grid size-10 place-items-center rounded-lg bg-secondary text-primary">
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <span className="flex flex-col">
+                    <span className="type-price">{value}</span>
+                    <span className="text-sm text-muted-foreground">{label}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </Container>
 
