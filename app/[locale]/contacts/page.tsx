@@ -65,14 +65,21 @@ export default async function ContactsPage({ params }: PageProps<"/[locale]/cont
             </li>
           ))}
         </ul>
-        <div className="min-h-80 overflow-hidden rounded-xl ring-1 ring-border">
-          <iframe
-            title={t("address")}
-            className="size-full min-h-80"
+        {/* Статичная карта Яндекса: без рекламы, в отличие от виджета в iframe. */}
+        <a
+          href={`https://yandex.ru/maps/?pt=${lng},${lat}&z=17&l=map`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="relative block aspect-[13/9] self-start overflow-hidden rounded-xl ring-1 ring-border"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- внешняя картинка-карта, оптимизация не нужна */}
+          <img
+            src={`https://static-maps.yandex.ru/1.x/?ll=${lng},${lat}&z=16&l=map&size=650,450&scale=2&pt=${lng},${lat},pm2rdm&lang=${{ ru: "ru_RU", uz: "uz_UZ", en: "en_US" }[locale]}`}
+            alt={address}
             loading="lazy"
-            src={`https://yandex.ru/map-widget/v1/?ll=${lng}%2C${lat}&z=16&pt=${lng}%2C${lat}%2Cpm2rdm&lang=${{ ru: "ru_RU", uz: "uz_UZ", en: "en_US" }[locale]}`}
+            className="absolute inset-0 size-full object-cover"
           />
-        </div>
+        </a>
       </Container>
     </>
   )
