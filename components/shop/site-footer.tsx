@@ -1,7 +1,5 @@
-import { existsSync } from "node:fs"
-import { join } from "node:path"
 import Image from "next/image"
-import { BanknoteIcon, PhoneIcon, SendIcon, SmartphoneIcon, type LucideIcon } from "lucide-react"
+import { PhoneIcon, SendIcon } from "lucide-react"
 import { getTranslations } from "next-intl/server"
 
 import { Logo } from "@/components/shop/logo"
@@ -10,31 +8,17 @@ import { l } from "@/lib/localize"
 import { site } from "@/lib/site"
 import type { Locale } from "@/i18n/routing"
 import { formatPhone } from "@/lib/phone"
-import { onlinePayments } from "@/server/payments/config"
 import { getCategories } from "@/server/services/catalog"
 import { getSettings } from "@/server/services/settings"
 
 export async function SiteFooter({ locale }: { locale: Locale }) {
   const t = await getTranslations()
   const [categories, settings] = await Promise.all([getCategories(), getSettings()])
-  const online = onlinePayments()
-
-  // Логотип карты берётся из public/payments/<имя>.svg; пока файла нет, показываем название.
-  const cards = site.cards.map((name) => {
-    const file = `/payments/${name.toLowerCase()}.svg`
-    return { name, logo: existsSync(join(process.cwd(), "public", file)) ? file : null }
-  })
-
-  // Только способы, которые реально принимает оформление заказа.
-  const payments = [
-    { icon: BanknoteIcon, label: t("checkout.cash") },
-    online.PAYME && { icon: SmartphoneIcon, label: t("checkout.payme") },
-    online.CLICK && { icon: SmartphoneIcon, label: t("checkout.click") },
-  ].filter(Boolean) as { icon: LucideIcon; label: string }[]
 
   // Иконка появляется, только когда ссылка заполнена в lib/site.ts.
   const socials = [
     site.instagram && { href: site.instagram, label: "Instagram", icon: <InstagramIcon /> },
+    site.facebook && { href: site.facebook, label: "Facebook", icon: <FacebookIcon /> },
     site.telegram && { href: site.telegram, label: "Telegram", icon: <SendIcon className="size-5 -translate-x-px" /> },
   ].filter(Boolean) as { href: string; label: string; icon: React.ReactNode }[]
 
@@ -74,34 +58,17 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
           </div>
         </div>
 
-        <ul aria-label={t("checkout.payment")} className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <li>
-            <ul aria-label={t("checkout.card")} className="flex flex-wrap gap-2">
-              {cards.map(({ name, logo }) => (
-                <li key={name} className="grid h-10 w-16 place-items-center rounded-lg bg-card px-2 shadow-raised">
-                  {logo ? (
-                    <Image src={logo} alt={name} width={48} height={24} className="h-6 w-full object-contain" />
-                  ) : (
-                    <span translate="no" className="text-xs font-bold">
-                      {name}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </li>
-          {payments.map(({ icon: Icon, label }) => (
-            <li key={label} className="flex items-center gap-2 text-sm font-semibold">
-              <span className="grid size-10 place-items-center rounded-lg bg-card text-primary shadow-raised">
-                <Icon className="size-5" aria-hidden />
-              </span>
-              {label}
+        <ul aria-label={t("checkout.payment")} className="flex flex-wrap items-center gap-x-8 gap-y-4">
+          {site.cards.map(({ name, logo }) => (
+            <li key={name}>
+              {/* Рамка 56×32: широкий Visa упирается в ширину, остальные в высоту, как на макете. */}
+              <Image src={logo} alt={name} width={56} height={32} className="h-8 w-14 object-contain" />
             </li>
           ))}
         </ul>
 
         {socials.length > 0 && (
-          <ul className="flex gap-2">
+          <ul className="-mt-4 flex gap-2">
             {socials.map((s) => (
               <li key={s.label}>
                 <a
@@ -109,7 +76,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={s.label}
-                  className="grid size-10 place-items-center rounded-lg bg-muted-foreground/70 text-white transition-colors hover:bg-primary"
+                  className="grid size-9 place-items-center rounded-lg bg-[#9a9a9a] text-white transition-colors hover:bg-primary"
                 >
                   {s.icon}
                 </a>
@@ -151,6 +118,19 @@ function InstagramIcon() {
       <rect x="3" y="3" width="18" height="18" rx="5" />
       <circle cx="12" cy="12" r="4" />
       <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+/** Буква f в круге, как на макете. */
+function FacebookIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="size-6">
+      <circle cx="12" cy="12" r="10" fill="currentColor" />
+      <path
+        fill="#9a9a9a"
+        d="M13.2 22v-7.3h2.4l.4-2.9h-2.8V10c0-.8.3-1.4 1.4-1.4H16V6.1a19 19 0 0 0-2.2-.1c-2.2 0-3.6 1.3-3.6 3.7v2.1H7.8v2.9h2.4V22Z"
+      />
     </svg>
   )
 }
