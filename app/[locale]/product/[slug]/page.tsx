@@ -71,10 +71,10 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <Container className="grid gap-8 pt-6 pb-28 md:grid-cols-2 md:gap-12 md:pt-10 md:pb-10 lg:gap-16">
-        <div className="relative md:sticky md:top-28 md:self-start">
+      <Container className="grid max-w-5xl gap-6 pt-4 pb-28 md:grid-cols-[5fr_6fr] md:gap-10 md:pt-8 md:pb-10">
+        <div className="relative md:sticky md:top-24 md:self-start">
           <div className="relative aspect-square overflow-hidden rounded-xl bg-secondary">
-            <Image src={product.image} alt={name} fill priority sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+            <Image src={product.image} alt={name} fill priority sizes="(min-width: 768px) 440px, 100vw" className="object-cover" />
           </div>
           <div className="absolute top-4 left-4 flex flex-wrap gap-1.5">
             <ProductBadges product={product} />
@@ -82,7 +82,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
           <FavoriteButton slug={product.slug} className="absolute top-4 right-4" />
         </div>
 
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-5">
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
@@ -103,14 +103,14 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
             </BreadcrumbList>
           </Breadcrumb>
 
-          <div className="flex flex-col gap-3">
-            <h1 className="type-display-lg text-balance">{name}</h1>
-            <Price value={minPrice(product)} className="text-2xl" />
-            <p className="text-lg text-muted-foreground">{l(product.description, locale)}</p>
+          <div className="flex flex-col gap-2">
+            <h1 className="type-display-md text-balance">{name}</h1>
+            <Price value={minPrice(product)} className="text-xl" />
+            <p className="text-muted-foreground">{l(product.description, locale)}</p>
           </div>
 
           {product.comboItems.length > 0 && (
-            <div className="flex flex-col gap-3 rounded-xl bg-secondary p-5">
+            <div className="flex flex-col gap-3 rounded-xl bg-secondary p-4">
               <h2 className="type-caption-upper text-muted-foreground">{t("comboContains")}</h2>
               <ul className="flex flex-col gap-2">
                 {product.comboItems.map((item) => (

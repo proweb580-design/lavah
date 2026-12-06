@@ -81,7 +81,7 @@ export function ProductConfigurator({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <FieldGroup>
         {product.sizes.length > 1 && (
           <FieldSet>
@@ -118,7 +118,7 @@ export function ProductConfigurator({
                     orientation="horizontal"
                     data-disabled={!o.isAvailable || undefined}
                     className={cn(
-                      "px-3 py-3 transition-colors",
+                      "px-3 py-2 transition-colors",
                       checked && "bg-secondary"
                     )}
                   >
