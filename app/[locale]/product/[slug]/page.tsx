@@ -71,7 +71,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <Container className="grid max-w-5xl gap-6 pt-4 pb-28 md:grid-cols-[5fr_6fr] md:gap-10 md:pt-8 md:pb-10">
+      <Container className="grid max-w-6xl gap-6 pt-4 pb-28 md:grid-cols-[5fr_6fr] md:gap-14 lg:gap-20 md:pt-8 md:pb-10">
         <div className="relative md:sticky md:top-24 md:self-start">
           <div className="relative aspect-square overflow-hidden rounded-xl bg-secondary">
             <Image src={product.image} alt={name} fill priority sizes="(min-width: 768px) 440px, 100vw" className="object-cover" />
