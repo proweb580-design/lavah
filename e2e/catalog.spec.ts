@@ -6,9 +6,9 @@ test.describe("Каталог", () => {
   test("главная ведёт в меню, разделы на месте", async ({ page }) => {
     await page.goto("/")
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Горячие"
+      "Бургеры"
     )
-    await page.getByRole("link", { name: "Смотреть меню" }).click()
+    await page.getByRole("link", { name: "Смотреть меню" }).first().click()
     await expect(page).toHaveURL(/\/menu$/)
     await expect(page.getByRole("heading", { name: "Всё меню" })).toBeVisible()
   })

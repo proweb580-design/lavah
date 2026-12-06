@@ -28,7 +28,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = (await params) as { locale: Locale }
   setRequestLocale(locale)
   const t = await getTranslations("home")
-  const tn = await getTranslations("nav")
+  const tm = await getTranslations("menu")
 
   const hero = site.heroImage
   const [categories, popular, combos, fresh, promotions, heroProduct, all] = await Promise.all([
@@ -112,33 +112,39 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      {/* Категории */}
+      {/* Категории: фото во всю плитку, название поверх затемнения */}
       <Section title={t("categoriesTitle")}>
         <ul className="grid grid-cols-3 gap-3 sm:gap-4 lg:grid-cols-6">
           {categories.map((c) => (
             <li key={c.slug}>
               <Link
                 href={`/menu/${c.slug}`}
-                className="group flex flex-col items-center gap-3 rounded-xl active:scale-[0.98]"
+                className="group relative isolate flex aspect-[4/5] flex-col justify-end gap-1 overflow-hidden rounded-xl bg-secondary p-3 text-white transition-transform duration-150 ease-out-strong active:scale-[0.98] sm:p-4"
               >
-                <span className="relative aspect-square w-full overflow-hidden rounded-xl bg-secondary">
-                  <Image
-                    src={c.image}
-                    alt=""
-                    fill
-                    sizes="(min-width: 1024px) 180px, 30vw"
-                    className="object-cover transition-transform duration-500 ease-out-strong [@media(hover:hover)]:group-hover:scale-105"
+                <Image
+                  src={c.image}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 200px, 33vw"
+                  className="-z-10 object-cover transition-transform duration-500 ease-out-strong [@media(hover:hover)]:group-hover:scale-105"
+                />
+                <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-black/85 via-black/25 to-transparent" />
+                <span className="font-display text-sm leading-tight font-bold text-balance sm:text-lg">{l(c.name, locale)}</span>
+                <span className="flex items-center justify-between gap-2 text-sm text-white/80 max-sm:hidden">
+                  {tm("count", { count: all.filter((p) => p.category === c.slug).length })}
+                  <ArrowRightIcon
+                    className="size-4 transition-transform duration-200 ease-out-strong [@media(hover:hover)]:group-hover:translate-x-1"
+                    aria-hidden
                   />
                 </span>
-                <span className="text-center text-sm font-semibold sm:text-base">{l(c.name, locale)}</span>
               </Link>
             </li>
           ))}
         </ul>
       </Section>
 
-      <Section title={t("popularTitle")} action={{ href: "/menu", label: tn("menu") }}>
-        <ProductGrid products={popular} />
+      <Section title={t("popularTitle")} action={{ href: "/menu", label: t("allMenu") }}>
+        <ProductGrid products={popular} className="xl:grid-cols-4" />
       </Section>
 
       {/* Акции: тёмная полоса */}
@@ -147,7 +153,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <div className="flex items-end justify-between gap-4">
             <h2 className="type-display-md text-balance">{t("promoTitle")}</h2>
             <ButtonLink href="/promotions" variant="ghost">
-              {tn("promotions")}
+              {t("allPromos")}
               <ArrowRightIcon data-icon="inline-end" />
             </ButtonLink>
           </div>
@@ -155,13 +161,19 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </Container>
       </section>
 
-      <Section title={t("combosTitle")} description={t("combosText")} action={{ href: "/menu/combo", label: tn("combo") }}>
-        <ProductGrid products={combos} />
+      {/* Комбо на песочной полосе: белые карточки на ней читаются как витрина */}
+      <Section
+        className="bg-secondary"
+        title={t("combosTitle")}
+        description={t("combosText")}
+        action={{ href: "/menu/combo", label: t("allCombos") }}
+      >
+        <ProductGrid products={combos} className="xl:grid-cols-4" />
       </Section>
 
       {fresh.length > 0 && (
         <Section title={t("newTitle")}>
-          <ProductGrid products={fresh} />
+          <ProductGrid products={fresh} className="xl:grid-cols-4" />
         </Section>
       )}
 
@@ -171,9 +183,15 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             { icon: BikeIcon, title: t("why1Title"), text: t("why1Text") },
             { icon: LeafIcon, title: t("why2Title"), text: t("why2Text") },
             { icon: RadarIcon, title: t("why3Title"), text: t("why3Text") },
-          ].map(({ icon: Icon, title, text }) => (
-            <li key={title} className="flex flex-col gap-3 border-t-2 border-foreground pt-6">
-              <span className="text-primary">
+          ].map(({ icon: Icon, title, text }, i) => (
+            <li key={title} className="relative isolate flex flex-col gap-4 overflow-hidden rounded-xl border bg-card p-6 md:p-8">
+              <span
+                aria-hidden
+                className="absolute -top-3 right-5 -z-10 font-display text-8xl leading-none font-bold text-secondary select-none"
+              >
+                0{i + 1}
+              </span>
+              <span className="grid size-12 place-items-center rounded-lg bg-primary text-primary-foreground">
                 <Icon className="size-6" aria-hidden />
               </span>
               <h3 className="type-title">{title}</h3>
@@ -182,6 +200,20 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           ))}
         </ul>
       </Section>
+
+      {/* Последний призыв перед футером */}
+      <section className="bg-primary text-primary-foreground [--ring:#fff]">
+        <Container className="flex flex-col items-start gap-6 py-12 md:flex-row md:items-center md:justify-between md:py-16">
+          <div className="flex flex-col gap-2">
+            <h2 className="type-display-lg text-balance">{t("ctaTitle")}</h2>
+            <p className="max-w-lg text-lg">{t("ctaText")}</p>
+          </div>
+          <ButtonLink href="/menu" size="lg" variant="secondary">
+            {t("heroCta")}
+            <ArrowRightIcon data-icon="inline-end" />
+          </ButtonLink>
+        </Container>
+      </section>
     </>
   )
 }

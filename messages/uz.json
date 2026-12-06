@@ -60,6 +60,9 @@
     "stat2": "taom menyuda",
     "categoriesTitle": "Nima yeysiz?",
     "popularTitle": "Eng koʻp sotilganlar",
+    "allMenu": "Butun menyu",
+    "allPromos": "Barcha aksiyalar",
+    "allCombos": "Barcha kombolar",
     "newTitle": "Yangiliklar",
     "combosTitle": "Kombo foydaliroq",
     "combosText": "Burger, kartoshka va ichimlik birga arzonroq.",
@@ -70,7 +73,9 @@
     "why2Title": "Yangi",
     "why2Text": "Muzlatilmagan mol goʻshti, bulochkalarni har tong pishiramiz.",
     "why3Title": "Ochiq",
-    "why3Text": "Buyurtma holatini real vaqtda koʻrasiz: oshxonadan eshikkacha."
+    "why3Text": "Buyurtma holatini real vaqtda koʻrasiz: oshxonadan eshikkacha.",
+    "ctaTitle": "Qorningiz ochdimi?",
+    "ctaText": "Buyurtmani bir necha daqiqada yigʻing, biz uni 30⁠–⁠45 daqiqada issiq holda yetkazamiz."
   },
   "menu": {
     "title": "Menyu",

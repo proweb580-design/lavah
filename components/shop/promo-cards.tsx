@@ -29,7 +29,7 @@ export function PromoCards({ promotions, locale }: { promotions: Promo[]; locale
             <span className="relative flex flex-col gap-2 text-white">
               <span className="type-display-md text-balance">{l(p.title, locale)}</span>
               <span className="text-sm text-white/80">{l(p.text, locale)}</span>
-              <ArrowRightIcon className="mt-1 size-5 transition-transform duration-300 ease-out-strong group-hover:translate-x-1" aria-hidden />
+              <ArrowRightIcon className="mt-1 size-5 transition-transform duration-300 ease-out-strong [@media(hover:hover)]:group-hover:translate-x-1" aria-hidden />
             </span>
           </Link>
         </li>

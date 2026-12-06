@@ -60,6 +60,9 @@
     "stat2": "items on the menu",
     "categoriesTitle": "What are you craving?",
     "popularTitle": "Bestsellers",
+    "allMenu": "Full menu",
+    "allPromos": "All deals",
+    "allCombos": "All combos",
     "newTitle": "New",
     "combosTitle": "Combos save more",
     "combosText": "Burger, fries and a drink cost less together.",
@@ -70,7 +73,9 @@
     "why2Title": "Fresh",
     "why2Text": "Never-frozen beef, buns baked every morning.",
     "why3Title": "Transparent",
-    "why3Text": "Follow your order live, from kitchen to door."
+    "why3Text": "Follow your order live, from kitchen to door.",
+    "ctaTitle": "Hungry?",
+    "ctaText": "Build your order in a couple of minutes and we will bring it hot in 30⁠–⁠45 minutes."
   },
   "menu": {
     "title": "Menu",

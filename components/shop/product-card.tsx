@@ -61,9 +61,17 @@ export function ProductCard({ product, priority }: { product: Product; priority?
   )
 }
 
-export function ProductGrid({ products, priorityCount = 0 }: { products: Product[]; priorityCount?: number }) {
+export function ProductGrid({
+  products,
+  priorityCount = 0,
+  className,
+}: {
+  products: Product[]
+  priorityCount?: number
+  className?: string
+}) {
   return (
-    <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+    <ul className={cn("grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5", className)}>
       {products.map((p, i) => (
         <li key={p.id} className="flex">
           <ProductCard product={p} priority={i < priorityCount} />
