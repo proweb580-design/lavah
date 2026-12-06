@@ -24,6 +24,7 @@ export default async function ContactsPage({ params }: PageProps<"/[locale]/cont
   const { restaurantLat: lat, restaurantLng: lng } = settings
   const address = l(settings.pickupAddress, locale)
   const maxKm = Math.max(0, ...settings.zones.map((z) => z.radiusKm))
+  const d = 0.01
   const items: { icon: LucideIcon; title: string; value: React.ReactNode }[] = [
     { icon: MapPinIcon, title: t("address"), value: address },
     { icon: PhoneIcon, title: t("phone"), value: <a href={`tel:${settings.phone}`} className="hover:text-primary">{formatPhone(settings.phone)}</a> },
@@ -65,21 +66,14 @@ export default async function ContactsPage({ params }: PageProps<"/[locale]/cont
             </li>
           ))}
         </ul>
-        {/* Статичная карта Яндекса: без рекламы, в отличие от виджета в iframe. */}
-        <a
-          href={`https://yandex.ru/maps/?pt=${lng},${lat}&z=17&l=map`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="relative block aspect-[13/9] self-start overflow-hidden rounded-xl ring-1 ring-border"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- внешняя картинка-карта, оптимизация не нужна */}
-          <img
-            src={`https://static-maps.yandex.ru/1.x/?ll=${lng},${lat}&z=16&l=map&size=650,450&scale=2&pt=${lng},${lat},pm2rdm&lang=${{ ru: "ru_RU", uz: "uz_UZ", en: "en_US" }[locale]}`}
-            alt={address}
+        <div className="min-h-80 overflow-hidden rounded-xl ring-1 ring-border">
+          <iframe
+            title={t("address")}
+            className="size-full min-h-80"
             loading="lazy"
-            className="absolute inset-0 size-full object-cover"
+            src={`https://www.openstreetmap.org/export/embed.html?bbox=${lng - d}%2C${lat - d}%2C${lng + d}%2C${lat + d}&layer=mapnik&marker=${lat}%2C${lng}`}
           />
-        </a>
+        </div>
       </Container>
     </>
   )
