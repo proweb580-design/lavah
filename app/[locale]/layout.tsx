@@ -12,6 +12,7 @@ import { SiteHeader } from "@/components/shop/site-header"
 import { routing } from "@/i18n/routing"
 import { onest, unbounded } from "@/lib/fonts"
 import { site } from "@/lib/site"
+import { demoEnabled } from "@/lib/demo"
 import { cn } from "@/lib/utils"
 
 export const viewport: Viewport = { themeColor: "#fff9f1" }
@@ -48,7 +49,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             >
               {t("skipToContent")}
             </a>
-            {process.env.DEMO_MODE === "true" && (
+            {demoEnabled() && (
               <p className="bg-foreground px-4 py-1.5 text-center text-xs text-background">{t("demoBanner")}</p>
             )}
             <SiteHeader />

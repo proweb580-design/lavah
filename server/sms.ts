@@ -1,5 +1,7 @@
 import "server-only"
 
+import { demoEnabled } from "@/lib/demo"
+
 // Адрес меняется только для e2e (поддельный Eskiz из e2e/fake-sms.ts).
 const ESKIZ = process.env.ESKIZ_API_URL || "https://notify.eskiz.uz/api"
 let eskizToken: string | null = null
@@ -41,7 +43,7 @@ export const smsConfigured = () => Boolean(process.env.ESKIZ_EMAIL && process.en
  * Демо-режим для портфолио (DEMO_MODE="true" без ключей Eskiz): SMS не отправляется, код показывается на экране входа.
  * Код всё равно случайный, одноразовый и с теми же лимитами. Для настоящего магазина переменную не задавайте.
  */
-export const demoMode = () => process.env.DEMO_MODE === "true" && !smsConfigured()
+export const demoMode = () => demoEnabled() && !smsConfigured()
 
 /**
  * Отправка SMS. В production только Eskiz; без ключей вход недоступен.

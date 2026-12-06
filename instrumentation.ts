@@ -1,3 +1,5 @@
+import { demoEnabled } from "@/lib/demo"
+
 // При старте сервера печатает в лог, что не подключено. Ничего не блокирует: каждая часть сама
 // отказывает без своих ключей (оплата скрывается, вход без SMS невозможен в production).
 export function register() {
@@ -7,7 +9,7 @@ export function register() {
     !env.DATABASE_URL && "DATABASE_URL — сайт не работает без базы",
     (env.OTP_SECRET ?? "").length < 16 && "OTP_SECRET — вход по SMS недоступен",
     !(env.ESKIZ_EMAIL && env.ESKIZ_PASSWORD) &&
-      (env.DEMO_MODE === "true"
+      (demoEnabled(env.DEMO_MODE)
         ? "ESKIZ_* не заданы, DEMO_MODE: код входа показывается на экране (только для демо)"
         : "ESKIZ_EMAIL/ESKIZ_PASSWORD — SMS не отправляются"),
     !(env.PAYME_MERCHANT_ID && env.PAYME_KEY) &&
