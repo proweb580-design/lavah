@@ -23,7 +23,7 @@ export function PromoCards({ promotions, locale }: { promotions: Promo[]; locale
               alt=""
               fill
               sizes="(min-width: 768px) 33vw, 82vw"
-              className="object-cover transition-transform duration-700 ease-out-strong [@media(hover:hover)]:group-hover:scale-105"
+              className="object-cover transition-transform duration-500 ease-out-strong [@media(hover:hover)]:group-hover:scale-105"
             />
             <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
             <span className="relative flex flex-col gap-2 text-white">

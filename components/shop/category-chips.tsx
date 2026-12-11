@@ -28,7 +28,7 @@ export function CategoryChips({ categories, active }: { categories: Category[]; 
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-10 items-center rounded-lg px-4 text-sm font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.97]",
+                  "inline-flex h-10 items-center rounded-lg px-4 text-sm font-medium transition-[background-color,color,scale] duration-150 ease-out-strong active:scale-[0.97]",
                   isActive ? "bg-foreground text-background" : "bg-secondary text-secondary-foreground hover:bg-border"
                 )}
               >
